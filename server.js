@@ -150,4 +150,15 @@ io.on("connection", (s) => {
   });
 });
 
+app.get("/results", (req, res) => {
+  if (String(req.query.pin || "") !== String(ADMIN_PIN)) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+  res.json({
+    total: initial.length,
+    available: remaining.length,
+    results
+  });
+});
+
 server.listen(PORT, () => console.log(`Color Party wheel: http://localhost:${PORT}`));
