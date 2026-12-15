@@ -32,7 +32,7 @@ const allColors = [
   { id: "green", name: "Зелёный", emoji: "🟢", hex: "#22c55e" },
   { id: "yellow", name: "Жёлтый", emoji: "🟡", hex: "#eab308" },
 //  { id: "purple", name: "Фиолетовый", emoji: "🟣", hex: "#a855f7" },
-  { id: "orange", name: "Оранжевый", emoji: "🟠", hex: "#f97316" },
+ // { id: "orange", name: "Оранжевый", emoji: "🟠", hex: "#f97316" },
  // { id: "pink", name: "Розовый", emoji: "🩷", hex: "#ec4899" }
 ];
 

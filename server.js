@@ -16,7 +16,7 @@ const initial = [
   { id: "green", name: "Зелёный", emoji: "🟢" },
   { id: "yellow", name: "Жёлтый", emoji: "🟡" },
  // { id: "purple", name: "Фиолетовый", emoji: "🟣" },
-  { id: "orange", name: "Оранжевый", emoji: "🟠" },
+//  { id: "orange", name: "Оранжевый", emoji: "🟠" },
   //{ id: "pink", name: "Розовый", emoji: "🩷" }
 ];
 
