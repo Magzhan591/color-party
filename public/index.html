@@ -55,17 +55,20 @@
         <span id="my-result-badge">Ожидает вращения</span>
       </div>
       <p id="my-result-text" style="margin-top:8px;">
-        Здесь появится только твой выпавший цвет. Чужие результаты скрыты.
+        Здесь появится только твой выпавший цвет. Чужие результаты и выпавшие цвета скрыты.
       </p>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="remaining-panel">
       <div class="head">
-        <b>Осталось цветов</b>
+        <b>Свободных слотов</b>
         <strong id="count">7 / 7</strong>
       </div>
       <div class="bar"><div id="bar"></div></div>
-      <div id="remaining" class="chips"></div>
+      <p id="remaining-note" style="margin-top:8px;font-size:.88rem;opacity:.8;">
+        Какие цвета уже выпали, участникам не показывается.
+      </p>
+      <div id="remaining" class="chips" style="display:none;"></div>
     </section>
 
     <section class="panel" id="admin-panel">
@@ -85,7 +88,7 @@
 
       <div id="admin-content" style="display:none;margin-top:12px;">
         <div class="head" style="margin-bottom:8px;">
-          <b>Сводка участников</b>
+          <b>Сводка участников и цветов</b>
           <span id="admin-nresults">0 участников</span>
         </div>
         <ol id="admin-results"><li>Пока никто не крутил барабан</li></ol>
@@ -98,7 +101,7 @@
       <p id="admin-msg" style="margin-top:8px;font-size:.85rem;opacity:.8;"></p>
     </section>
 
-    <footer>Открой эту же ссылку на телефонах участников — выпавшие цвета убираются с барабана для всех.</footer>
+    <footer>Открой эту же ссылку на телефонах участников — каждый видит только свой результат.</footer>
   </main>
 
   <script src="/socket.io/socket.io.js"></script>

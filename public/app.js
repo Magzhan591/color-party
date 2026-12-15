@@ -40,7 +40,7 @@ const STORAGE_KEY = "color_party_player_name";
 let currentPlayer = localStorage.getItem(STORAGE_KEY) || "";
 let myResult = null;
 let latestPublicState = null;
-let wheelColors = [...allColors]; // актуальные цвета прямо на колесе
+let wheelColors = [...allColors];
 let adminResults = [];
 let adminUnlocked = false;
 let rotation = 0;
@@ -63,7 +63,6 @@ function drawWheel(activeColors) {
   const count = wheelColors.length;
   const step = 360 / count;
 
-  // Перерисовываем сектора колеса только из оставшихся цветов
   const stops = wheelColors.map((c, idx) => {
     const start = (idx * step).toFixed(2);
     const end = ((idx + 1) * step).toFixed(2);
@@ -107,7 +106,7 @@ function syncPlayerUI() {
     playerInput.value = currentPlayer;
     regBadge.textContent = "Участник: " + currentPlayer;
     if (myResult) {
-      regInfo.textContent = `Твой цвет уже закреплён (${myResult.color.emoji} ${myResult.color.name}). Повторное вращение недоступно.`;
+      regInfo.textContent = `Твой цвет уже закреплён (смотри в блоке «Мой результат»). Повторное вращение недоступно.`;
     } else {
       regInfo.textContent = `Ты вошёл как «${currentPlayer}». Можешь крутить барабан один раз.`;
     }
@@ -137,20 +136,12 @@ function render(s) {
   latestPublicState = s;
   syncPlayerUI();
 
-  // Не перерисовываем колесо посреди активной анимации вращения, чтобы докрутить до выпавшего сектора
   if (!animating) {
     drawWheel(getWheelColorsFromState(s));
   }
 
+  // Показываем только счётчик свободных слотов без подсветки выпавших цветов
   remainingEl.innerHTML = "";
-  allColors.forEach((c) => {
-    const left = s.remaining.some((x) => x.name === c.name);
-    const el = document.createElement("span");
-    el.className = "chip" + (left ? "" : " used");
-    el.textContent = c.emoji + " " + c.name;
-    remainingEl.appendChild(el);
-  });
-
   document.getElementById("count").textContent = s.available + " / " + s.total;
   document.getElementById("bar").style.width = (s.available / s.total) * 100 + "%";
 
@@ -162,11 +153,11 @@ function render(s) {
     animating;
 
   if (s.available === 0) {
-    statusEl.textContent = "Все цвета распределены! 🎉";
+    statusEl.textContent = "Все слоты распределены! 🎉";
   } else if (!currentPlayer) {
     statusEl.textContent = "Сначала введи имя в блоке регистрации выше.";
   } else if (myResult) {
-    statusEl.textContent = `${currentPlayer}, твой цвет уже зафиксирован: ${myResult.color.emoji} ${myResult.color.name}.`;
+    statusEl.textContent = `${currentPlayer}, твой результат сохранён в блоке «Мой результат».`;
   } else if (s.spinning) {
     statusEl.textContent = "Кто-то сейчас крутит барабан…";
   } else {
@@ -239,10 +230,11 @@ socket.on("spinResult", (d) => {
   const delta = (target - (rotation % 360) + 360) % 360;
   rotation += 360 * 5 + delta;
   wheelwrap.style.transform = `rotate(${rotation}deg)`;
-  picked.textContent = `${d.color.emoji} ${d.color.name.toUpperCase()}`;
-  statusEl.textContent = "Цвет выпал и удалён с барабана для остальных!";
 
-  // После завершения вращения сразу обновляем колесо без выпавшего цвета
+  // Не светим выпавший цвет всем участникам — результат придёт игроку в myResult, а админу в admin:results
+  picked.textContent = "РЕЗУЛЬТАТ ЗАФИКСИРОВАН";
+  statusEl.textContent = "Вращение завершено. Участник получил свой личный результат.";
+
   setTimeout(() => {
     if (latestPublicState) {
       drawWheel(getWheelColorsFromState(latestPublicState));
