@@ -28,12 +28,12 @@ const adminMsg = document.getElementById("admin-msg");
 
 const allColors = [
   { id: "red", name: "Красный", emoji: "🔴", hex: "#ef4444" },
-  { id: "blue", name: "Синий", emoji: "🔵", hex: "#3b82f6" },
+ // { id: "blue", name: "Синий", emoji: "🔵", hex: "#3b82f6" },
   { id: "green", name: "Зелёный", emoji: "🟢", hex: "#22c55e" },
   { id: "yellow", name: "Жёлтый", emoji: "🟡", hex: "#eab308" },
   { id: "purple", name: "Фиолетовый", emoji: "🟣", hex: "#a855f7" },
   { id: "orange", name: "Оранжевый", emoji: "🟠", hex: "#f97316" },
-  { id: "pink", name: "Розовый", emoji: "🩷", hex: "#ec4899" }
+ // { id: "pink", name: "Розовый", emoji: "🩷", hex: "#ec4899" }
 ];
 
 const STORAGE_KEY = "color_party_player_name";

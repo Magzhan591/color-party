@@ -12,12 +12,12 @@ const ADMIN_PIN = process.env.ADMIN_PIN || "1234";
 
 const initial = [
   { id: "red", name: "Красный", emoji: "🔴" },
-  { id: "blue", name: "Синий", emoji: "🔵" },
+ // { id: "blue", name: "Синий", emoji: "🔵" },
   { id: "green", name: "Зелёный", emoji: "🟢" },
   { id: "yellow", name: "Жёлтый", emoji: "🟡" },
   { id: "purple", name: "Фиолетовый", emoji: "🟣" },
   { id: "orange", name: "Оранжевый", emoji: "🟠" },
-  { id: "pink", name: "Розовый", emoji: "🩷" }
+  //{ id: "pink", name: "Розовый", emoji: "🩷" }
 ];
 
 let remaining = [...initial];
