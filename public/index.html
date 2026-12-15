@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Color Party</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <small>🎉 ОБЩАЯ ЖЕРЕБЬЁВКА</small>
+      <h1>COLOR <span>PARTY</span></h1>
+      <p>Один барабан для всех участников</p>
+      <div class="live">● Все устройства подключены к одному барабану</div>
+    </header>
+
+    <section class="panel" id="reg-panel">
+      <div class="head">
+        <b>Регистрация участника</b>
+        <span id="reg-badge">Не вошёл</span>
+      </div>
+      <form id="reg-form" style="display:flex;gap:8px;margin-top:8px;">
+        <input
+          id="player-name"
+          type="text"
+          maxlength="30"
+          placeholder="Введи своё имя (например, Аня)"
+          autocomplete="off"
+          style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;"
+        >
+        <button type="submit" id="reg-btn">Войти</button>
+      </form>
+      <p id="reg-info" style="margin-top:8px;font-size:.9rem;opacity:.85;">
+        Укажи имя, чтобы получить свой личный результат.
+      </p>
+    </section>
+
+    <section class="panel wheelpanel">
+      <div class="pointer"></div>
+      <div class="wheelwrap" id="wheelwrap">
+        <div class="wheel" id="wheel">
+          <div id="labels"></div>
+          <div class="hub">SPIN</div>
+        </div>
+      </div>
+      <button id="spin">КРУТИТЬ БАРАБАН</button>
+      <p id="status">Подключение…</p>
+      <h2 id="picked"></h2>
+    </section>
+
+    <section class="panel" id="my-result-panel">
+      <div class="head">
+        <b>Мой результат</b>
+        <span id="my-result-badge">Ожидает вращения</span>
+      </div>
+      <p id="my-result-text" style="margin-top:8px;">
+        Здесь появится только твой выпавший цвет. Чужие результаты скрыты.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="head">
+        <b>Осталось цветов</b>
+        <strong id="count">7 / 7</strong>
+      </div>
+      <div class="bar"><div id="bar"></div></div>
+      <div id="remaining" class="chips"></div>
+    </section>
+
+    <section class="panel" id="admin-panel">
+      <div class="head">
+        <b>Панель администратора (все результаты)</b>
+        <span id="admin-status">Закрыто</span>
+      </div>
+      <div id="admin-login" style="display:flex;gap:8px;margin-top:8px;">
+        <input
+          id="admin-pin"
+          type="password"
+          placeholder="PIN администратора"
+          style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;"
+        >
+        <button type="button" id="admin-unlock">Открыть</button>
+      </div>
+
+      <div id="admin-content" style="display:none;margin-top:12px;">
+        <div class="head" style="margin-bottom:8px;">
+          <b>Сводка участников</b>
+          <span id="admin-nresults">0 участников</span>
+        </div>
+        <ol id="admin-results"><li>Пока никто не крутил барабан</li></ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <button type="button" id="admin-reset">Сбросить жеребьёвку</button>
+          <button type="button" id="admin-copy">Скопировать список</button>
+        </div>
+      </div>
+
+      <p id="admin-msg" style="margin-top:8px;font-size:.85rem;opacity:.8;"></p>
+    </section>
+
+    <footer>Открой эту же ссылку на телефонах участников — выпавшие цвета убираются с барабана для всех.</footer>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
