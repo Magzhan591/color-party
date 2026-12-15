@@ -45,6 +45,7 @@ let adminResults = [];
 let adminUnlocked = false;
 let rotation = 0;
 let animating = false;
+let spinFinishTimer = null;
 
 function getWheelColorsFromState(s) {
   if (!s || !Array.isArray(s.remaining)) return [...allColors];
@@ -83,43 +84,49 @@ function drawWheel(activeColors) {
 }
 
 drawWheel(allColors);
-window.addEventListener("resize", () => drawWheel(wheelColors));
+window.addEventListener("resize", () => {
+  if (!animating) drawWheel(wheelColors);
+});
 
 function renderMyResult() {
   if (!currentPlayer) {
-    myResultBadge.textContent = "Не вошёл";
-    myResultText.textContent = "Введи имя, чтобы крутить барабан и увидеть свой результат.";
+    if (myResultBadge) myResultBadge.textContent = "Не вошёл";
+    if (myResultText) myResultText.textContent = "Введи имя, чтобы крутить барабан и увидеть свой результат.";
     return;
   }
 
   if (myResult) {
-    myResultBadge.textContent = `№${myResult.number}`;
-    myResultText.innerHTML = `<strong>${currentPlayer}</strong>, твой цвет: <strong>${myResult.color.emoji} ${myResult.color.name}</strong>${myResult.at ? ` (${myResult.at})` : ""}.`;
+    if (myResultBadge) myResultBadge.textContent = `№${myResult.number}`;
+    if (myResultText) {
+      myResultText.innerHTML = `<strong>${currentPlayer}</strong>, твой цвет: <strong>${myResult.color.emoji} ${myResult.color.name}</strong>${myResult.at ? ` (${myResult.at})` : ""}.`;
+    }
   } else {
-    myResultBadge.textContent = "Ещё не крутил";
-    myResultText.textContent = `${currentPlayer}, ты ещё не получил цвет. Нажми «КРУТИТЬ БАРАБАН».`;
+    if (myResultBadge) myResultBadge.textContent = "Ещё не крутил";
+    if (myResultText) {
+      myResultText.textContent = `${currentPlayer}, ты ещё не получил цвет. Нажми «КРУТИТЬ БАРАБАН».`;
+    }
   }
 }
 
 function syncPlayerUI() {
   if (currentPlayer) {
-    playerInput.value = currentPlayer;
-    regBadge.textContent = "Участник: " + currentPlayer;
-    if (myResult) {
-      regInfo.textContent = `Твой цвет уже закреплён (смотри в блоке «Мой результат»). Повторное вращение недоступно.`;
-    } else {
-      regInfo.textContent = `Ты вошёл как «${currentPlayer}». Можешь крутить барабан один раз.`;
+    if (playerInput) playerInput.value = currentPlayer;
+    if (regBadge) regBadge.textContent = "Участник: " + currentPlayer;
+    if (regInfo) {
+      regInfo.textContent = myResult
+        ? "Твой цвет уже закреплён (смотри в блоке «Мой результат»). Повторное вращение недоступно."
+        : `Ты вошёл как «${currentPlayer}». Можешь крутить барабан один раз.`;
     }
   } else {
-    regBadge.textContent = "Не вошёл";
-    regInfo.textContent = "Укажи имя, чтобы закрепить за собой выпавший цвет.";
+    if (regBadge) regBadge.textContent = "Не вошёл";
+    if (regInfo) regInfo.textContent = "Укажи имя, чтобы закрепить за собой выпавший цвет.";
   }
   renderMyResult();
 }
 
 function renderAdminResults() {
-  if (!adminUnlocked) return;
-  adminNResults.textContent = adminResults.length + " участников";
+  if (!adminUnlocked || !adminResultsEl) return;
+  if (adminNResults) adminNResults.textContent = adminResults.length + " участников";
   adminResultsEl.innerHTML = "";
   if (!adminResults.length) {
     adminResultsEl.innerHTML = "<li>Пока никто не крутил барабан</li>";
@@ -140,10 +147,11 @@ function render(s) {
     drawWheel(getWheelColorsFromState(s));
   }
 
-  // Показываем только счётчик свободных слотов без подсветки выпавших цветов
-  remainingEl.innerHTML = "";
-  document.getElementById("count").textContent = s.available + " / " + s.total;
-  document.getElementById("bar").style.width = (s.available / s.total) * 100 + "%";
+  if (remainingEl) remainingEl.innerHTML = "";
+  const countEl = document.getElementById("count");
+  const barEl = document.getElementById("bar");
+  if (countEl) countEl.textContent = s.available + " / " + s.total;
+  if (barEl) barEl.style.width = (s.available / s.total) * 100 + "%";
 
   spin.disabled =
     !currentPlayer ||
@@ -151,6 +159,8 @@ function render(s) {
     s.spinning ||
     s.available === 0 ||
     animating;
+
+  if (animating) return;
 
   if (s.available === 0) {
     statusEl.textContent = "Все слоты распределены! 🎉";
@@ -165,45 +175,57 @@ function render(s) {
   }
 }
 
-regForm.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = playerInput.value.trim();
-  if (!name) {
-    regInfo.textContent = "Пожалуйста, введи имя.";
-    return;
-  }
-  socket.emit("register", name);
-});
+if (regForm) {
+  regForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = (playerInput ? playerInput.value : "").trim();
+    if (!name) {
+      if (regInfo) regInfo.textContent = "Пожалуйста, введи имя.";
+      return;
+    }
+    socket.emit("register", name);
+  });
+}
 
 socket.on("connect", () => {
-  statusEl.textContent = "Подключено к общему барабану";
+  if (!animating) {
+    statusEl.textContent = "Подключено к общему барабану";
+  }
   if (currentPlayer) {
     socket.emit("register", currentPlayer);
   }
-  if (adminUnlocked && adminPinInput.value.trim()) {
+  if (adminUnlocked && adminPinInput && adminPinInput.value.trim()) {
     socket.emit("admin:auth", adminPinInput.value.trim());
   }
 });
 
 socket.on("disconnect", () => {
+  clearTimeout(spinFinishTimer);
+  animating = false;
   statusEl.textContent = "Связь потеряна, переподключаемся…";
   spin.disabled = true;
 });
 
 socket.on("registerError", (d) => {
-  regInfo.textContent = d.message;
+  if (regInfo) regInfo.textContent = d.message;
 });
 
 socket.on("registered", (d) => {
   currentPlayer = d.playerName;
   localStorage.setItem(STORAGE_KEY, currentPlayer);
   myResult = d.myResult || null;
+  if (myResult && !animating) {
+    picked.textContent = `${myResult.color.emoji} ${myResult.color.name}`;
+  }
   syncPlayerUI();
   if (latestPublicState) render(latestPublicState);
 });
 
 socket.on("myResult", (r) => {
   myResult = r;
+  if (!animating) {
+    picked.textContent = `${r.color.emoji} ${r.color.name}`;
+  }
   syncPlayerUI();
   if (latestPublicState) render(latestPublicState);
 });
@@ -211,6 +233,7 @@ socket.on("myResult", (r) => {
 socket.on("state", render);
 
 socket.on("spinDenied", (d) => {
+  clearTimeout(spinFinishTimer);
   animating = false;
   statusEl.textContent = d.message;
   if (latestPublicState) {
@@ -220,7 +243,6 @@ socket.on("spinDenied", (d) => {
 });
 
 socket.on("spinResult", (d) => {
-  animating = false;
   const active = wheelColors.length ? wheelColors : getWheelColorsFromState(latestPublicState);
   const count = active.length || 1;
   const i = active.findIndex((c) => c.name === d.color.name);
@@ -229,27 +251,33 @@ socket.on("spinResult", (d) => {
   const target = (360 - (idx * segment + segment / 2)) % 360;
   const delta = (target - (rotation % 360) + 360) % 360;
   rotation += 360 * 5 + delta;
+
+  animating = true;
+  spin.disabled = true;
   wheelwrap.style.transform = `rotate(${rotation}deg)`;
 
-  // Не светим выпавший цвет всем участникам — результат придёт игроку в myResult, а админу в admin:results
-  picked.textContent = "РЕЗУЛЬТАТ ЗАФИКСИРОВАН";
-  statusEl.textContent = "Вращение завершено. Участник получил свой личный результат.";
-
-  setTimeout(() => {
+  clearTimeout(spinFinishTimer);
+  spinFinishTimer = setTimeout(() => {
+    animating = false;
+    picked.textContent = `${d.color.emoji} ${d.color.name}`;
+    statusEl.textContent = "Вращение завершено.";
     if (latestPublicState) {
       drawWheel(getWheelColorsFromState(latestPublicState));
+      render(latestPublicState);
     }
-  }, 3250);
+  }, 3300);
 });
 
 socket.on("resetDone", () => {
+  clearTimeout(spinFinishTimer);
+  animating = false;
   myResult = null;
   picked.textContent = "";
   rotation = 0;
   wheelwrap.style.transform = "rotate(0deg)";
   drawWheel(allColors);
   syncPlayerUI();
-  adminMsg.textContent = "Жеребьёвка сброшена, можно начинать заново.";
+  if (adminMsg) adminMsg.textContent = "Жеребьёвка сброшена, можно начинать заново.";
 });
 
 spin.addEventListener("click", () => {
@@ -259,26 +287,32 @@ spin.addEventListener("click", () => {
   picked.textContent = "";
   statusEl.textContent = `${currentPlayer} крутит барабан…`;
   socket.emit("spin", currentPlayer);
-  setTimeout(() => {
-    if (animating) animating = false;
-  }, 4000);
+  clearTimeout(spinFinishTimer);
+  spinFinishTimer = setTimeout(() => {
+    if (animating) {
+      animating = false;
+      if (latestPublicState) render(latestPublicState);
+    }
+  }, 4200);
 });
 
-adminUnlockBtn.addEventListener("click", () => {
-  const pin = adminPinInput.value.trim();
-  if (!pin) {
-    adminMsg.textContent = "Введи PIN-код.";
-    return;
-  }
-  socket.emit("admin:auth", pin);
-});
+if (adminUnlockBtn) {
+  adminUnlockBtn.addEventListener("click", () => {
+    const pin = (adminPinInput ? adminPinInput.value : "").trim();
+    if (!pin) {
+      if (adminMsg) adminMsg.textContent = "Введи PIN-код.";
+      return;
+    }
+    socket.emit("admin:auth", pin);
+  });
+}
 
 socket.on("admin:authenticated", (d) => {
   adminUnlocked = true;
   adminResults = d.results || [];
-  adminStatus.textContent = "Открыто";
-  adminContent.style.display = "block";
-  adminMsg.textContent = "Доступ к сводным результатам открыт.";
+  if (adminStatus) adminStatus.textContent = "Открыто";
+  if (adminContent) adminContent.style.display = "block";
+  if (adminMsg) adminMsg.textContent = "Доступ к сводным результатам открыт.";
   renderAdminResults();
 });
 
@@ -290,30 +324,34 @@ socket.on("admin:results", (d) => {
 
 socket.on("admin:error", (d) => {
   adminUnlocked = false;
-  adminStatus.textContent = "Ошибка входа";
-  adminContent.style.display = "none";
-  adminMsg.textContent = d.message;
+  if (adminStatus) adminStatus.textContent = "Ошибка входа";
+  if (adminContent) adminContent.style.display = "none";
+  if (adminMsg) adminMsg.textContent = d.message;
 });
 
-adminResetBtn.addEventListener("click", () => {
-  if (!adminUnlocked) return;
-  socket.emit("admin:reset", adminPinInput.value.trim());
-});
+if (adminResetBtn) {
+  adminResetBtn.addEventListener("click", () => {
+    if (!adminUnlocked) return;
+    socket.emit("admin:reset", adminPinInput ? adminPinInput.value.trim() : "");
+  });
+}
 
-adminCopyBtn.addEventListener("click", async () => {
-  if (!adminUnlocked || !adminResults.length) {
-    adminMsg.textContent = "Пока нет результатов для копирования.";
-    return;
-  }
-  const text = adminResults
-    .map((r) => `${r.number}. ${r.playerName} — ${r.color.emoji} ${r.color.name}`)
-    .join("\n");
-  try {
-    await navigator.clipboard.writeText(text);
-    adminMsg.textContent = "Список результатов скопирован в буфер обмена.";
-  } catch {
-    adminMsg.textContent = "Не удалось скопировать автоматически.";
-  }
-});
+if (adminCopyBtn) {
+  adminCopyBtn.addEventListener("click", async () => {
+    if (!adminUnlocked || !adminResults.length) {
+      if (adminMsg) adminMsg.textContent = "Пока нет результатов для копирования.";
+      return;
+    }
+    const text = adminResults
+      .map((r) => `${r.number}. ${r.playerName} — ${r.color.emoji} ${r.color.name}`)
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      if (adminMsg) adminMsg.textContent = "Список результатов скопирован в буфер обмена.";
+    } catch {
+      if (adminMsg) adminMsg.textContent = "Не удалось скопировать автоматически.";
+    }
+  });
+}
 
 syncPlayerUI();
